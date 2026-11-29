@@ -1,0 +1,23 @@
+[project]
+name = "zalo-py"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "tbtn123", email = "167616182+tbtn123@users.noreply.github.com" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "httpx>=0.29.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
+    "ruff>=0.17.6",
+]
