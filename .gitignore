@@ -214,6 +214,9 @@ tempCodeRunnerFile.py
 # PyPI configuration file
 .pypirc
 
+# Local scratch scripts and manual bot runs
+local_testing/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/
