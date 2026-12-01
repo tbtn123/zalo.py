@@ -1,0 +1,39 @@
+# zalo.py
+
+> Async Python wrapper for the Zalo Bot API, built with asyncio and httpx.
+
+zalo.py (import name `zalo_py`, PyPI name `zalo-py`) is a small library for building
+Zalo bots in Python 3.12+. It supports long polling and webhooks with the same
+handler API. The package is not published on PyPI yet.
+
+Key facts:
+
+- Python 3.12 or newer.
+- Only runtime dependency is `httpx`.
+- Optional `webhook` extra: `starlette` and `uvicorn`.
+- Handlers are registered with `@bot.on_message(...)` and filters `text`, `contains`,
+  `regex`, and `step`.
+- Sessions are keyed by `"<chat_id>:<sender_id>"` and expire after `session_ttl`.
+- Text messages are limited to 2000 characters.
+- Media is sent by URL. `send_voice` only accepts `.aac` files.
+- Webhook requests are verified with the `X-Bot-Api-Secret-Token` header.
+- Errors use one type, `ZaloAPIError`, with `error_code` and `description`.
+
+## Docs
+
+- [README](https://github.com/tbtn123/zalo.py/blob/main/README.md): install, quick start, examples, limits
+- [Bot class](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/core.py): every public method with a docstring
+- [Models](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/models.py): `Message`, `Chat`, `User`, `Session`, `Update`, webhook models
+- [HTTP client](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/http.py): retries and error handling
+- [Webhook server](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/webhook.py): Starlette app factory
+- [Exceptions](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/exceptions.py): `ZaloAPIError`
+
+## Examples
+
+- [Polling bot](https://github.com/tbtn123/zalo.py/blob/main/local_testing/bot.py)
+- [Webhook bot](https://github.com/tbtn123/zalo.py/blob/main/local_testing/webhook_bot.py)
+
+## Optional
+
+- [Agent guide](https://github.com/tbtn123/zalo.py/blob/main/AGENTS.md): repo map and dev commands
+- [Zalo Bot API reference](https://docs.zaloplatforms.com/docs/BOT/apis/): upstream API docs

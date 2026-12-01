@@ -71,7 +71,7 @@ def test_message_is_bound_and_replies_to_its_chat():
     }
 
     incoming = Message.from_dict(raw, bot=bot)
-    outgoing = asyncio.run(incoming.reply("hello"))
+    outgoing = asyncio.run(incoming.send("hello"))
 
     assert incoming.chat is not None and incoming.chat._bot is bot
     assert bot._http.calls == [("sendMessage", {"chat_id": "c1", "text": "hello"})]
@@ -115,7 +115,7 @@ def test_returned_message_can_chain_even_without_chat_in_response():
     sent = asyncio.run(bot.send_message("c1", "first"))
     assert sent.chat is not None and sent.chat.id == "c1"
 
-    asyncio.run(sent.reply("second"))
+    asyncio.run(sent.send("second"))
     asyncio.run(sent.typing())
 
     assert bot._http.calls == [
@@ -128,8 +128,30 @@ def test_returned_message_can_chain_even_without_chat_in_response():
 def test_unbound_message_raises_clear_error():
     message = Message.from_dict({"message_id": "1", "date": 0, "chat": {"id": "c1", "chat_type": "PRIVATE"}})
 
-    with pytest.raises(RuntimeError, match="not attached to a Bot"):
-        asyncio.run(message.reply("hi"))
+    with pytest.raises(RuntimeError, match="not attached to Bot"):
+        asyncio.run(message.send("hi"))
+
+
+def test_get_update_returns_update_with_event_name():
+    from zalo_py.models import Update
+
+    bot = make_bot({
+        "event_name": "message.text.received",
+        "message": {
+            "message_id": "in1",
+            "date": 1,
+            "from": {"id": "u1", "display_name": "Tester"},
+            "chat": {"id": "c1", "chat_type": "PRIVATE"},
+            "text": "hi",
+        },
+    })
+
+    update = asyncio.run(bot.get_update(timeout=1))
+
+    assert isinstance(update, Update)
+    assert update.event_name == "message.text.received"
+    assert update.message is not None and update.message.text == "hi"
+    assert update.message._bot is bot
 
 
 def test_requester_raises_zalo_error_for_http_200_ok_false(monkeypatch):
@@ -156,7 +178,7 @@ def test_requester_raises_zalo_error_for_http_200_ok_false(monkeypatch):
         async def post(self, *args, **kwargs):
             return FakeResponse()
 
-    monkeypatch.setattr("zalo_py.http.AsyncClient", FakeClient)
+    monkeypatch.setattr("zalo_py.http.httpx.AsyncClient", FakeClient)
 
     with pytest.raises(ZaloAPIError) as exc_info:
         asyncio.run(Requester("token").request("getMe"))
@@ -186,6 +208,6 @@ def test_requester_returns_none_when_ok_without_result(monkeypatch):
         async def post(self, *args, **kwargs):
             return FakeResponse()
 
-    monkeypatch.setattr("zalo_py.http.AsyncClient", FakeClient)
+    monkeypatch.setattr("zalo_py.http.httpx.AsyncClient", FakeClient)
 
     assert asyncio.run(Requester("token").request("sendChatAction")) is None

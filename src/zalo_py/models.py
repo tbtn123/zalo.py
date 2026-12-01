@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
-import time, gc
+import time
 from typing import TYPE_CHECKING, Any, Optional
 
 from zalo_py.enum import ChatAction, ParseMode
@@ -68,34 +70,25 @@ class Message:
             _bot=bot,
         )
 
-    def _require_bot(self) -> "Bot":
-        if self._bot is None:
-            raise RuntimeError("This Message is not attached to a Bot yet.")
-        return self._bot
-
-    def _require_chat_id(self) -> str:
+    def _require_chat(self) -> "Chat":
         if self.chat is None:
             raise RuntimeError("This Message has no chat to send to.")
-        return self.chat.id
+        return self.chat
 
     async def send(self, text: str, parse_mode: Optional[ParseMode | str] = None, text_styles: Optional[list] = None):
-        return await self._require_bot().send_message(self._require_chat_id(), text, parse_mode, text_styles)
-
-    async def reply(self, text: str, parse_mode: Optional[ParseMode | str] = None, text_styles: Optional[list] = None):
-        """Same as send(); the Bot API has no reply-to parameter."""
-        return await self.send(text, parse_mode=parse_mode, text_styles=text_styles)
+        return await self._require_chat().send_message(text, parse_mode, text_styles)
 
     async def send_photo(self, photo_url: str, caption: Optional[str] = None):
-        return await self._require_bot().send_photo(self._require_chat_id(), photo_url=photo_url, caption=caption)
+        return await self._require_chat().send_photo(photo_url, caption)
 
     async def send_sticker(self, sticker_id: str):
-        return await self._require_bot().send_sticker(self._require_chat_id(), sticker_id)
+        return await self._require_chat().send_sticker(sticker_id)
 
     async def send_voice(self, voice_url: str):
-        return await self._require_bot().send_voice(self._require_chat_id(), voice_url)
+        return await self._require_chat().send_voice(voice_url)
 
     async def typing(self):
-        return await self._require_bot().send_action(self._require_chat_id(), ChatAction.TYPING)
+        return await self._require_chat().typing()
 
     @property
     def is_text(self) -> bool:
@@ -105,8 +98,8 @@ class Message:
     def is_photo(self) -> bool:
         return self.photo_url is not None 
     @property
-    def is_caption(self) -> bool:
-        return self.caption is not None 
+    def has_caption(self) -> bool:
+        return self.caption is not None
     
     @property
     def is_sticker(self) -> bool:
@@ -174,17 +167,11 @@ class Chat:
 
 @dataclass
 class Update:
-    event_name : str
-    message : Optional[Message]
-
-
-@dataclass
-class Webhook:
-    event_name : str 
-    message: Optional[Message]
+    event_name: str
+    message: Optional[Message] = None
 
     @classmethod
-    def from_dict(cls, data: dict, bot: Optional[Bot] = None) -> "Webhook":
+    def from_dict(cls, data: dict, bot: Optional[Bot] = None) -> "Update":
         message = data.get("message")
         return cls(
             event_name=data.get("event_name"),
@@ -207,10 +194,6 @@ class Session:
         self.data = {}
         self.expires_at = 0
         self.step = None
-
-    def force_clear(self):
-        del self
-        gc.collect()
 
     @property
     def is_expired(self):

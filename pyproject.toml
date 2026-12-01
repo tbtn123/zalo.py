@@ -1,15 +1,34 @@
 [project]
 name = "zalo-py"
 version = "0.1.0"
-description = "Add your description here"
+description = "Async Python wrapper for the Zalo Bot API"
 readme = "README.md"
 authors = [
     { name = "tbtn123", email = "167616182+tbtn123@users.noreply.github.com" }
 ]
-requires-python = ">=3.15"
+requires-python = ">=3.12"
+keywords = ["zalo", "zalo-bot", "bot-api", "asyncio", "httpx", "chatbot"]
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "httpx>=0.29.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/tbtn123/zalo.py"
+Repository = "https://github.com/tbtn123/zalo.py"
+Issues = "https://github.com/tbtn123/zalo.py/issues"
+
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]

@@ -1,2 +1,135 @@
-#Zalo.py
-currently testing
+# zalo.py
+
+Async Python wrapper for the [Zalo Bot API](https://docs.zaloplatforms.com/docs/BOT/apis/).
+
+It uses `asyncio` and `httpx`. You write small handlers, then run the bot with long
+polling or a webhook. Python 3.12+.
+
+## Features
+
+- Async client with no blocking calls.
+- Handler filters: `text`, `contains`, `regex`, and `step`.
+- One session per user per chat, with a TTL.
+- Long polling and webhooks share the same handlers.
+- Retries on network errors and 429 quota errors.
+- Typed models: `Message`, `Chat`, `User`, `Session`, `BotInfo`, `Update`.
+- One error type, `ZaloAPIError`, with `error_code` and `description`.
+
+## Install
+
+The package is not on PyPI yet. Clone it and sync:
+
+```bash
+git clone https://github.com/tbtn123/zalo.py
+cd zalo.py
+uv sync
+```
+
+Add the webhook extra if you want the built-in server:
+
+```bash
+uv sync --extra webhook
+```
+
+The import name is `zalo_py`. The PyPI name will be `zalo-py` when published.
+
+## Quick start
+
+```python
+import asyncio
+
+from zalo_py.core import Bot
+
+bot = Bot("your-bot-token")
+
+
+@bot.on_message(contains="hello")
+async def hello(message, session):
+    await message.send("hi!")
+
+
+asyncio.run(bot.start_polling())
+```
+
+## Handlers
+
+Decorators register a function. Filters are ANDed, and the first match wins.
+
+```python
+@bot.on_message(text="ping")
+async def ping(message, session):
+    await message.typing()
+    await message.send("pong")
+
+
+@bot.on_message(regex=r"^/start")
+async def start(message, session):
+    session.set_step("name", seconds=60)
+    await message.send("What is your name?")
+
+
+@bot.on_message(step="name")
+async def save_name(message, session):
+    session.data["name"] = message.text
+    await message.send(f"Hello {session.data['name']}!")
+    session.clear()
+```
+
+## Sessions
+
+A session is stored under `"<chat_id>:<sender_id>"`. Use it for multi-step
+conversations. Set the step with `session.set_step(...)`, then match it with
+`@bot.on_message(step=...)`. Sessions expire after `session_ttl` seconds.
+
+## Webhook
+
+Webhooks use the same handlers. Set the public URL first:
+
+```python
+await bot.set_webhook("https://example.com/webhook", "a-secret-token")
+await bot.run_webhook(host="0.0.0.0", port=8080)
+```
+
+Zalo sends the secret in the `X-Bot-Api-Secret-Token` header. Requests with a wrong
+or missing secret get `403`.
+
+## Examples
+
+- [`local_testing/bot.py`](local_testing/bot.py) - polling bot with a few handlers
+- [`local_testing/webhook_bot.py`](local_testing/webhook_bot.py) - same bot behind a webhook
+
+## API
+
+The main class is [`Bot`](src/zalo_py/core.py). It has methods for messages,
+stickers, photos, voice, chat actions, updates, and webhook management. Every public
+method has a docstring with arguments and errors.
+
+Models live in [`src/zalo_py/models.py`](src/zalo_py/models.py). `Message` and `Chat`
+also have shortcut methods such as `send()`, `send_photo()`, and `typing()`.
+
+## Notes
+
+- Text is limited to 2000 characters per message.
+- Media is sent by URL. `send_voice` only accepts `.aac` files.
+- Webhook URLs must use `https://`.
+- `get_update()` returns `None` when a poll times out.
+
+## Project layout
+
+```
+src/zalo_py/core.py        Bot class, polling and dispatch
+src/zalo_py/models.py      dataclass models
+src/zalo_py/http.py        httpx client with retries
+src/zalo_py/webhook.py     Starlette webhook server
+src/zalo_py/enum.py        ParseMode, ChatAction, MessageType
+src/zalo_py/exceptions.py  ZaloAPIError
+```
+
+## For LLMs and coding agents
+
+- [`llms.txt`](llms.txt) - short project context and links
+- [`AGENTS.md`](AGENTS.md) - repo map and development commands
+
+## License
+
+MIT
