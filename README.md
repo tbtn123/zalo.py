@@ -17,9 +17,16 @@ polling or a webhook. Python 3.12+.
 
 ## Install
 
+Core install (without webhook features)
 ```bash
 pip install zalo-py
 
+```
+
+Webhook features 
+```bash
+
+pip install "zalo-py[webhook]"
 ```
 
 ## Quick start
