@@ -17,21 +17,10 @@ polling or a webhook. Python 3.12+.
 
 ## Install
 
-The package is not on PyPI yet. Clone it and sync:
-
 ```bash
-git clone https://github.com/tbtn123/zalo.py
-cd zalo.py
-uv sync
+pip install zalo-py
+
 ```
-
-Add the webhook extra if you want the built-in server:
-
-```bash
-uv sync --extra webhook
-```
-
-The import name is `zalo_py`. The PyPI name will be `zalo-py` when published.
 
 ## Quick start
 
