@@ -20,6 +20,7 @@ from zalo_py.models import (
     WebhookSetResult,
     WebhookVerification,
 )
+from zalo_py.storage import MemorySessionStorage, SessionStorage
 
 BASE_URL = "https://bot-api.zaloplatforms.com"
 
@@ -27,7 +28,6 @@ BASE_URL = "https://bot-api.zaloplatforms.com"
 DEFAULT_POLLING_TIMEOUT = 35
 DEFAULT_SESSION_TTL = 3600
 MAX_MESSAGE_LENGTH = 2000
-SESSION_SWEEP_INTERVAL = 60
 
 WEBHOOK_SECRET_HEADER = "X-Bot-Api-Secret-Token"
 
@@ -60,13 +60,15 @@ class Bot:
             `run_webhook`.
         session_ttl: Session lifetime in seconds.
         max_retries: Attempts per request or listener call before giving up.
+        session_storage: Custom session storage. Defaults to in-memory storage.
 
     Attributes:
         token: Zalo bot token.
         info: Bot info from `get_me`, or None until it is called.
         is_running: True while `start_polling` is alive.
         handlers: Registered handlers, in registration order.
-        sessions: Sessions keyed by `"<chat_id>:<sender_id>"`.
+        sessions: In-memory sessions, only when the default storage is used.
+        session_storage: Store used to load and save sessions.
         webhook_secret: Secret used to verify webhook calls.
         session_ttl: Session lifetime in seconds.
 
@@ -84,28 +86,52 @@ class Bot:
         webhook_secret: Optional[str] = None,
         session_ttl: int = DEFAULT_SESSION_TTL,
         max_retries: int = 3,
+        session_storage: SessionStorage | None = None,
     ):
-        """Sets up the bot. No network call is made.
+        """Sets up the bot.
 
         Args:
             token: Zalo bot token.
             webhook_secret: Secret used to verify webhook calls.
             session_ttl: Session lifetime in seconds.
             max_retries: Attempts per request before giving up.
+            session_storage: Custom session storage. Defaults to in-memory storage.
         """
         self.token = token
         self.info: Optional[BotInfo] = None
         self._http = Requester(token, max_retries=max_retries)
         self.is_running = False
         self.handlers: list[dict] = []
-        self.sessions: dict[str, Session] = {}
+        self._owns_storage = session_storage is None
+        self.session_storage: SessionStorage = (
+            MemorySessionStorage() if session_storage is None else session_storage
+        )
         self.webhook_secret = webhook_secret
         self.session_ttl = session_ttl
-        self._last_sweep = time.time()
+
+    @property
+    def sessions(self) -> dict[str, Session]:
+        """In-memory sessions keyed by `"<chat_id>:<sender_id>"`.
+
+        Only available with the default `MemorySessionStorage`. Custom storage
+        backends own their data, so this raises `AttributeError` for them.
+
+        Raises:
+            AttributeError: If `session_storage` is a custom backend.
+        """
+        if isinstance(self.session_storage, MemorySessionStorage):
+            return self.session_storage.sessions
+        raise AttributeError("bot.sessions requires MemorySessionStorage")
 
     async def close(self) -> None:
-        """Closes the HTTP client. Safe to call more than once."""
+        """Closes the HTTP client and the default session storage.
+
+        Safe to call more than once. A custom storage passed to `__init__` is left
+        open, so the caller keeps control of its lifecycle.
+        """
         await self._http.close()
+        if self._owns_storage:
+            await self.session_storage.close()
 
     async def __aenter__(self) -> "Bot":
         """Returns this instance, making `async with Bot(...) as bot` work.
@@ -123,38 +149,34 @@ class Bot:
         """
         await self.close()
 
-    def _sweep_sessions(self) -> None:
-        """Deletes expired sessions every `SESSION_SWEEP_INTERVAL` seconds."""
-        now = time.time()
-        if now - self._last_sweep < SESSION_SWEEP_INTERVAL:
-            return
-        self._last_sweep = now
-        for session_id in [sid for sid, session in self.sessions.items() if session.is_expired]:
-            del self.sessions[session_id]
-
-    def _upsert_session(self, session_id: str) -> Session:
+    async def _upsert_session(self, session_id: str) -> Session:
         """Returns the session for a chat/sender pair, creating it when needed.
 
-        Expired sessions are replaced, so their `step` and `data` are lost.
+        Expired sessions are replaced, so their `step` and `data` are lost. A new
+        session is not saved until a handler matches and finishes.
 
         Args:
             session_id: Session key, usually `"<chat_id>:<sender_id>"`.
 
         Returns:
-            Session: Live session, already stored in `self.sessions`.
+            Session: Live session from `session_storage`, or a new unsaved one.
         """
-        self._sweep_sessions()
+        session = await self.session_storage.get(session_id)
+        if session is not None:
+            return session
 
-        session = self.sessions.get(session_id)
-        if session is not None and session.is_expired:
-            del self.sessions[session_id]
-            session = None
+        return Session(id=session_id, expires_at=int(time.time()) + self.session_ttl)
 
-        if session is None:
-            session = Session(id=session_id, expires_at=int(time.time()) + self.session_ttl)
-            self.sessions[session_id] = session
+    async def _persist_session(self, session: Session) -> None:
+        """Saves a session after a handler runs, or deletes it once cleared.
 
-        return session
+        Args:
+            session: Session handed to the handler.
+        """
+        if session.is_expired:
+            await self.session_storage.delete(session.id)
+        else:
+            await self.session_storage.save(session)
 
 
     def on_message(self, text: str = None, regex: str = None, step: str = None, contains: str = None):
@@ -217,13 +239,16 @@ class Bot:
             return None
 
         session_id = f"{message.chat.id}:{message.sender.id}"
-        session = self._upsert_session(session_id)
+        session = await self._upsert_session(session_id)
 
         for handler in self.handlers:
             if not self._matches(handler, message, session):
                 continue
 
-            return await handler["callback"](message, session)
+            try:
+                return await handler["callback"](message, session)
+            finally:
+                await self._persist_session(session)
 
         return None
             

@@ -15,7 +15,7 @@ uv sync                 # installs runtime and dev dependencies
 uv sync --extra webhook # adds starlette and uvicorn
 ```
 
-The minimum supported Python version is 3.12. `.python-version` pins 3.12 so local
+The minimum supported Python version is 3.11. `.python-version` pins 3.11 so local
 runs test the floor.
 
 ## Commands
@@ -33,6 +33,7 @@ uv run python local_testing/bot.py
 ```
 src/zalo_py/core.py        Bot class, polling loop, handler dispatch, webhook handling
 src/zalo_py/models.py      dataclasses parsed with from_dict
+src/zalo_py/storage.py     SessionStorage protocol and in-memory default
 src/zalo_py/http.py        Requester: httpx POST, retries, ZaloAPIError mapping
 src/zalo_py/webhook.py     Starlette app factory and uvicorn entry point
 src/zalo_py/enum.py        ParseMode, ChatAction, MessageType
@@ -48,6 +49,8 @@ local_testing/             runnable bots
 - The API uses `from`, `sticker`, and `url`; models rename them to `sender`,
   `sticker_code`, and `sticker_url`.
 - Handler filters are ANDed. The first registered match wins.
+- Sessions go through `SessionStorage`. `Bot` saves the session after a matching
+  handler finishes, and deletes it when `session.is_expired` is true.
 - Tests replace `bot._http` with `FakeRequester` instead of using the network.
 - Keep docstrings on public methods. They are the main API documentation.
 - Use short, plain English in docs and README.

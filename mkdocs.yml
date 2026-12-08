@@ -1,0 +1,73 @@
+site_name: zalo.py
+site_description: Async Python wrapper cho Zalo Bot API
+site_author: tbtn123
+repo_url: https://github.com/tbtn123/zalo.py
+repo_name: tbtn123/zalo.py
+
+theme:
+  name: material
+  language: vi
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Chuyển sang giao diện tối
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Chuyển sang giao diện sáng
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+nav:
+  - Trang chủ: index.md
+  - Giới thiệu: vi/index.md
+  - Bắt đầu:
+      - Cài đặt: vi/installation.md
+      - Bot đầu tiên: vi/quickstart.md
+      - Khái niệm: vi/concepts.md
+  - Hướng dẫn:
+      - Long Polling: vi/polling.md
+      - Webhook: vi/webhook.md
+      - Bộ lọc tin nhắn: vi/handlers.md
+      - Hội thoại nhiều bước: vi/sessions.md
+      - Gửi tin nhắn: vi/messages.md
+      - Xử lý lỗi: vi/errors.md
+  - Tham khảo:
+      - API Reference: vi/api.md
+      - Câu hỏi thường gặp: vi/faq.md

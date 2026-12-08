@@ -199,6 +199,25 @@ class Session:
     def is_expired(self):
         return self.expires_at is not None and int(time.time()) > self.expires_at
 
+    def to_dict(self) -> dict:
+        """Returns the session as a plain dict, ready for storage backends."""
+        return {
+            "id": self.id,
+            "step": self.step,
+            "data": self.data,
+            "expires_at": self.expires_at,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Session":
+        """Builds a Session from a dict, for storage backends."""
+        return cls(
+            id=data.get("id"),
+            step=data.get("step"),
+            data=data.get("data"),
+            expires_at=data.get("expires_at"),
+        )
+
 
 
 @dataclass

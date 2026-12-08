@@ -3,13 +3,13 @@
 Async Python wrapper for the [Zalo Bot API](https://docs.zaloplatforms.com/docs/BOT/apis/).
 
 It uses `asyncio` and `httpx`. You write small handlers, then run the bot with long
-polling or a webhook. Python 3.12+.
+polling or a webhook. Python 3.11+.
 
 ## Features
 
 - Async client with no blocking calls.
 - Handler filters: `text`, `contains`, `regex`, and `step`.
-- One session per user per chat, with a TTL.
+- One session per user per chat, with a TTL and pluggable storage.
 - Long polling and webhooks share the same handlers.
 - Retries on network errors and 429 quota errors.
 - Typed models: `Message`, `Chat`, `User`, `Session`, `BotInfo`, `Update`.
@@ -77,6 +77,19 @@ A session is stored under `"<chat_id>:<sender_id>"`. Use it for multi-step
 conversations. Set the step with `session.set_step(...)`, then match it with
 `@bot.on_message(step=...)`. Sessions expire after `session_ttl` seconds.
 
+Sessions live in memory by default. To share them across processes, write a class
+following `zalo_py.storage.SessionStorage` and pass it to the bot:
+
+```python
+from zalo_py.core import Bot
+
+bot = Bot("your-bot-token", session_storage=MyRedisStorage(redis))
+```
+
+`SessionStorage` has async `get`, `save`, `delete`, and `close` methods. The bot
+calls `save` after each matching handler finishes, so handler changes persist
+automatically.
+
 ## Webhook
 
 Webhooks use the same handlers. Set the public URL first:
@@ -115,6 +128,7 @@ also have shortcut methods such as `send()`, `send_photo()`, and `typing()`.
 ```
 src/zalo_py/core.py        Bot class, polling and dispatch
 src/zalo_py/models.py      dataclass models
+src/zalo_py/storage.py     session storage protocol and in-memory default
 src/zalo_py/http.py        httpx client with retries
 src/zalo_py/webhook.py     Starlette webhook server
 src/zalo_py/enum.py        ParseMode, ChatAction, MessageType

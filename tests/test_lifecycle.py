@@ -59,44 +59,52 @@ def test_send_message_rejects_overlong_text():
     assert len(bot._http.calls) == 1
 
 
-def test_sessions_expire_and_are_pruned():
+def test_session_is_saved_after_handler():
     bot = make_bot(session_ttl=10)
+    seen: dict = {}
 
-    session = bot._upsert_session("c1:u1")
-    assert session.expires_at is not None
-    assert bot._upsert_session("c1:u1") is session
+    @bot.on_message()
+    async def handler(message, session):
+        seen["id"] = session.id
+        session.data = {"seen": True}
 
-    session.expires_at = int(time.time()) - 1
-    replacement = bot._upsert_session("c1:u1")
-    assert replacement is not session
+    asyncio.run(bot.handle_update(_message()))
 
-    session.expires_at = int(time.time()) - 1
-    bot._last_sweep = 0
-    bot._sweep_sessions()
-    assert "c1:u1" in bot.sessions  # replacement is still fresh
+    assert seen["id"] == "c1:u1"
+    stored = bot.sessions["c1:u1"]
+    assert stored.data == {"seen": True}
+    assert stored.expires_at is not None
 
 
-def test_sweep_drops_expired_sessions_only():
+def test_expired_session_is_replaced_with_fresh_state():
+    bot = make_bot(session_ttl=10)
+    data_seen: list = []
+
+    @bot.on_message()
+    async def handler(message, session):
+        data_seen.append(session.data)
+
+    asyncio.run(bot.handle_update(_message()))
+    bot.sessions["c1:u1"].data = {"old": True}
+    bot.sessions["c1:u1"].expires_at = int(time.time()) - 1
+
+    asyncio.run(bot.handle_update(_message()))
+
+    assert data_seen == [None, None]
+    assert bot.sessions["c1:u1"].data is None
+
+
+def test_clear_deletes_session():
     bot = make_bot()
-    stale = bot._upsert_session("a")
-    fresh = bot._upsert_session("b")
-    stale.expires_at = int(time.time()) - 1
-    bot._last_sweep = 0
 
-    bot._sweep_sessions()
+    @bot.on_message()
+    async def handler(message, session):
+        session.data = {"x": 1}
+        session.clear()
 
-    assert "a" not in bot.sessions
-    assert bot.sessions["b"] is fresh
+    asyncio.run(bot.handle_update(_message()))
 
-
-def test_sweep_is_rate_limited():
-    bot = make_bot()
-    session = bot._upsert_session("a")
-    session.expires_at = int(time.time()) - 1
-
-    bot._sweep_sessions()  # within SESSION_SWEEP_INTERVAL of construction
-
-    assert "a" in bot.sessions
+    assert "c1:u1" not in bot.sessions
 
 
 def test_catch_all_first_shadows_later_handlers():

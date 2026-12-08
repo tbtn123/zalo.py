@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "tbtn123", email = "167616182+tbtn123@users.noreply.github.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 keywords = ["zalo", "zalo-bot", "bot-api", "asyncio", "httpx", "chatbot"]
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,6 +15,7 @@ classifiers = [
     "Framework :: AsyncIO",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -39,6 +40,11 @@ dev = [
     "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
     "ruff>=0.17.6",
+]
+docs = [
+    "mkdocs>=1.6.1",
+    "mkdocs-material>=9.8.2",
+    "mkdocstrings[python]>=1.0.8",
 ]
 
 [project.optional-dependencies]
