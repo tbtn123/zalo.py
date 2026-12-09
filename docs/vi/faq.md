@@ -107,8 +107,8 @@ Không. Trạng thái nằm trong bộ nhớ của từng tiến trình. Chạy 
 trình giữ một bản riêng, nên người dùng có thể bị "mất trí nhớ" khi tin nhắn rơi vào tiến
 trình khác.
 
-Với luồng nhiều bước quan trọng, chạy một tiến trình hoặc lưu trạng thái ra Redis hay
-database.
+Với luồng nhiều bước quan trọng, chạy một tiến trình hoặc truyền một `session_storage`
+dùng chung (Redis, database, ...). Xem [Lưu trữ tùy chỉnh](sessions.md#luu-tru-tuy-chinh).
 
 ## Đổi từ polling sang webhook có phải sửa hàm xử lý không?
 

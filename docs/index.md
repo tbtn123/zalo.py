@@ -4,6 +4,7 @@ Viết bot Zalo bằng Python mà không phải tự dựng phần gọi API, đ
 trạng thái trò chuyện.
 
 [Đọc hướng dẫn](vi/index.md){ .md-button .md-button--primary }
+[English docs](en/index.md){ .md-button }
 [GitHub](https://github.com/tbtn123/zalo.py){ .md-button }
 
 ## Cài đặt

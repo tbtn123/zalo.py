@@ -71,3 +71,19 @@ nav:
   - Tham khảo:
       - API Reference: vi/api.md
       - Câu hỏi thường gặp: vi/faq.md
+  - English:
+      - Introduction: en/index.md
+      - Getting started:
+          - Installation: en/installation.md
+          - First bot: en/quickstart.md
+          - Concepts: en/concepts.md
+      - Guides:
+          - Long polling: en/polling.md
+          - Webhook: en/webhook.md
+          - Message filters: en/handlers.md
+          - Multi-step conversations: en/sessions.md
+          - Sending messages: en/messages.md
+          - Error handling: en/errors.md
+      - Reference:
+          - API Reference: en/api.md
+          - FAQ: en/faq.md
