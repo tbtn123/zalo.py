@@ -1,6 +1,6 @@
 # Bot đầu tiên
 
-Làm theo đúng thứ tự này là có bot chạy được:
+Bài này dựng một bot polling chạy được qua bốn bước:
 
 1. Tạo `Bot` với token.
 2. Viết hàm xử lý tin nhắn.
@@ -11,7 +11,7 @@ Chưa cần webhook, chưa cần server.
 
 ## Chuẩn bị token
 
-Lấy token trên Zalo Bot Platform. Đừng dán thẳng vào code, để trong biến môi trường:
+Lấy token trên Zalo Bot Platform. Đừng dán thẳng vào code:
 
 ```bash
 export ZALO_BOT_TOKEN="your-bot-token"
@@ -23,7 +23,7 @@ import os
 token = os.environ["ZALO_BOT_TOKEN"]
 ```
 
-Nhớ thêm `.env` vào `.gitignore` nếu bạn dùng file `.env`.
+Nếu bạn dùng file `.env`, nhớ thêm nó vào `.gitignore`.
 
 ## Bước 1. Tạo bot
 
@@ -33,8 +33,8 @@ from zalo_py.core import Bot
 bot = Bot(os.environ["ZALO_BOT_TOKEN"])
 ```
 
-`Bot(...)` không gọi mạng. Nó chỉ chuẩn bị sẵn để gọi API. Vì vậy bạn có thể tạo bot ở cấp
-module mà không sợ chậm hay lỗi mạng lúc import.
+`Bot(...)` không gọi mạng. Nó chỉ chuẩn bị sẵn để gọi API. Vì vậy bạn có thể tạo bot ở
+cấp module mà không sợ chậm hay lỗi mạng lúc import.
 
 ## Bước 2. Viết hàm xử lý tin nhắn
 
@@ -48,8 +48,8 @@ async def say_hello(message, session):
 
 - `@bot.on_message(contains="hello")` đăng ký hàm này cho tin nhắn có chứa chữ `hello`.
 - `async def say_hello(message, session)` là hàm sẽ chạy. Nó nhận hai tham số:
-  - `message`: tin nhắn đến, có `text`, `sender`, `chat`.
-  - `session`: chỗ nhớ trạng thái của người gửi trong chat này.
+    - `message`: tin nhắn đến, có `text`, `sender`, `chat`.
+    - `session`: chỗ nhớ trạng thái của người gửi trong chat này.
 - `await message.send("hi!")` trả lời vào đúng chat. Bạn không cần biết chat id.
 
 Khi đang trả lời một tin nhắn, dùng `message.send` cho gọn. Nếu muốn gửi chủ động vào một
@@ -69,7 +69,8 @@ asyncio.run(bot.start_polling())
 2. Hỏi Zalo xem có tin mới không.
 3. Có tin thì tìm hàm xử lý phù hợp và chạy.
 
-Nếu chưa rõ polling, đọc trang [Long Polling](polling.md) sau. Giờ cứ chạy thử đã.
+Nếu chưa rõ polling, đọc trang [Long polling](../guides/polling.md) sau. Giờ cứ chạy thử
+đã.
 
 ## Bản đầy đủ
 

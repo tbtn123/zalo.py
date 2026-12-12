@@ -40,6 +40,8 @@ src/zalo_py/enum.py        ParseMode, ChatAction, MessageType
 src/zalo_py/exceptions.py  ZaloAPIError
 tests/                     pytest tests, mostly with a FakeRequester
 local_testing/             runnable bots
+docs/                      Vietnamese docs (default locale), English in docs/en/
+mkdocs.yml                 MkDocs Material config and bilingual navigation
 ```
 
 ## Conventions

@@ -4,16 +4,24 @@
 
 | Bộ lọc | Khớp khi |
 | --- | --- |
-| `text` | Nội dung bằng đúng chuỗi |
-| `contains` | Nội dung chứa chuỗi con |
-| `regex` | `re.match` thành công trên nội dung |
+| `text` | Nội dung bằng đúng chuỗi này |
+| `contains` | Nội dung chứa chuỗi con này |
+| `regex` | `re.match` khớp với nội dung |
 | `step` | Phiên của người gửi đang ở bước này |
 
-Nhiều bộ lọc cùng lúc thì phải cùng đúng. Hàm xử lý đầu tiên khớp sẽ thắng.
+Các bộ lọc được AND với nhau:
+
+```python
+@bot.on_message(contains="order", step="confirm")
+async def confirm_order(message, session):
+    ...
+```
+
+Hàm này chỉ chạy khi nội dung chứa `order` **và** phiên đang ở bước `confirm`.
 
 ## Không dùng bộ lọc thì sao?
 
-Bạn sẽ phải dồn mọi thứ vào một hàm:
+Bạn sẽ nhồi hết vào một hàm:
 
 ```python
 @bot.on_message()
@@ -26,9 +34,9 @@ async def everything(message, session):
         ...
 ```
 
-Thêm việc mới là sửa hàm cũ. Dễ sót.
+Thêm một hành vi mới là phải sửa một hàm cũ. Rất dễ sót trường hợp.
 
-Còn khi dùng bộ lọc, mỗi việc nằm một chỗ:
+Có bộ lọc, mỗi hành vi nằm một chỗ:
 
 ```python
 @bot.on_message(text="/start")
@@ -62,9 +70,10 @@ async def hello(message, session):
     await message.send("hi!")
 ```
 
-Khớp `hello`, `hello there`, `say hello`. Đây là bộ lọc linh hoạt nhất cho bot đơn giản.
+Khớp `hello`, `hello there` và `say hello`. Đây là bộ lọc linh hoạt nhất cho bot đơn
+giản.
 
-`contains` so sánh nguyên văn, nên `"Hello"` không khớp `"hello"`. Nếu cần không phân biệt
+`contains` so sánh nguyên văn, nên `"Hello"` không khớp `"hello"`. Muốn không phân biệt
 hoa thường, dùng `regex` với `(?i)`.
 
 ## `regex`: biểu thức chính quy
@@ -75,7 +84,7 @@ async def start(message, session):
     await message.send("bot is alive")
 ```
 
-zalo.py dùng `re.match`, nghĩa là khớp từ đầu chuỗi. Dấu `^` là dư nhưng giúp code rõ ý.
+zalo.py dùng `re.match`, tức chỉ khớp từ đầu chuỗi. Dấu `^` là thừa nhưng giúp đọc rõ ý.
 
 ```python
 @bot.on_message(regex=r"(?i)^/echo\s+(.+)")
@@ -84,7 +93,7 @@ async def echo(message, session):
     ...
 ```
 
-Nếu đặt `step` cùng `regex`, cả hai điều kiện phải cùng đúng thì hàm mới chạy.
+Nếu kết hợp `step` với `regex`, cả hai điều kiện đều phải đúng.
 
 ## `step`: theo trạng thái hội thoại
 
@@ -103,26 +112,26 @@ async def save_name(message, session):
     session.clear()
 ```
 
-Tin nhắn tiếp theo của cùng người trong cùng chat sẽ khớp `step="name"`. Người khác nhắn
-cùng lúc không bị ảnh hưởng, vì mỗi người có phiên riêng.
+Tin nhắn tiếp theo của đúng người đó trong đúng chat sẽ khớp `step="name"`. Người khác
+không bị ảnh hưởng vì mỗi người có phiên riêng.
 
 ## Thứ tự đăng ký quan trọng
 
-zalo.py duyệt các hàm theo thứ tự đăng ký và dừng ở hàm đầu tiên khớp.
+zalo.py duyệt theo thứ tự đăng ký và dừng ở hàm đầu tiên khớp.
 
 ```python
 @bot.on_message()
 async def catch_all(message, session):
-    print("Tôi bắt tất cả!")
+    print("Tôi bắt hết!")
 
 @bot.on_message(contains="hello")
 async def hello(message, session):
     await message.send("hi!")
 ```
 
-Ở đây `hello` không bao giờ chạy, vì `catch_all` đứng trước và khớp mọi thứ.
+Ở đây `hello` không bao giờ chạy vì `catch_all` đứng trước và khớp mọi thứ.
 
-Quy tắc thực tế: hàm càng cụ thể càng đứng trước, hàm bắt tất cả đứng cuối.
+Quy tắc: hàm cụ thể đứng trước, hàm bắt tất cả đứng cuối.
 
 ```python
 @bot.on_message(text="/start")
@@ -138,8 +147,8 @@ async def log(message, session):
 
 ## Tự gọi hàm xử lý
 
-`start_polling()` và webhook đều gọi `handle_update()`. Bạn gọi trực tiếp được, hữu ích khi
-test:
+Cả `start_polling()` lẫn webhook đều gọi `handle_update()`. Bạn có thể gọi trực tiếp,
+rất tiện khi test:
 
 ```python
 from zalo_py.models import Message
@@ -158,13 +167,15 @@ message = Message.from_dict(
 await bot.handle_update(message)
 ```
 
-`handle_update()` trả về giá trị mà hàm xử lý trả về. Nếu không hàm nào khớp, hoặc
+`handle_update()` trả về kết quả của hàm xử lý. Nếu không hàm nào khớp, hoặc
 `message.chat` hay `message.sender` là `None`, nó trả `None`.
 
 ## Tóm tắt
 
-- Bốn điều kiện lọc: `text`, `contains`, `regex`, `step`.
-- Nhiều điều kiện thì phải cùng đúng.
+- Bốn bộ lọc: `text`, `contains`, `regex`, `step`.
+- Nhiều bộ lọc phải cùng đúng.
 - Hàm đầu tiên khớp sẽ thắng.
-- Đặt hàm cụ thể trước, bắt tất cả sau.
-- `handle_update()` dùng được để test mà không cần mạng.
+- Hàm cụ thể đứng trước, hàm bắt tất cả đứng cuối.
+- `handle_update()` cho phép test mà không cần mạng.
+
+Tiếp theo: [Hội thoại nhiều bước](sessions.md) để dùng `step` trong luồng thực tế.

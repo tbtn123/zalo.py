@@ -10,8 +10,8 @@ You will meet three kinds of errors:
 
 ## `ValueError`: your input is wrong
 
-zalo.py validates input before sending a request. A bad value is reported immediately
-and costs no API call.
+zalo.py validates input before sending a request. A bad value is reported immediately and
+costs no API call.
 
 Common cases:
 
@@ -36,8 +36,7 @@ and reply to the user right away.
 
 ## `ZaloAPIError`: errors from Zalo
 
-When Zalo returns `{"ok": false, ...}`, zalo.py raises `ZaloAPIError` with two
-attributes:
+When Zalo returns `{"ok": false, ...}`, zalo.py raises `ZaloAPIError` with two attributes:
 
 ```python
 from zalo_py.exceptions import ZaloAPIError
@@ -77,13 +76,13 @@ compare `exc.error_code == 404` without worrying about types.
 bot = Bot("token", max_retries=5)
 ```
 
-Backoff is 1 second, 2 seconds, 4 seconds, and so on. If all attempts fail, the last
-error is raised.
+Backoff is 1 second, 2 seconds, 4 seconds, and so on. If all attempts fail, the last error
+is raised.
 
 ## Polling does not die on errors
 
-`start_polling()` catches every `Exception` in the loop, prints it, and retries after
-one second:
+`start_polling()` catches every `Exception` in the loop, prints it, and retries after one
+second:
 
 ```python
 except Exception as e:
@@ -91,13 +90,13 @@ except Exception as e:
     await asyncio.sleep(1)
 ```
 
-A brief network problem does not stop the bot. But the error is still in the log, so
-watch for `[polling] ...` lines to see what is going wrong.
+A brief network problem does not stop the bot. But the error is still in the log, so watch
+for `[polling] ...` lines to see what is going wrong.
 
 ## Webhooks and handler errors
 
-In a webhook, if a handler raises, the error and traceback are printed, but the response
-is still `200`.
+In a webhook, if a handler raises, the error and traceback are printed, but the response is
+still `200`.
 
 The reason is that an error response would make Zalo resend forever. `200` means
 "received"; the error is yours to fix.
@@ -128,3 +127,5 @@ async def safe_send(message, text):
 - `httpx.TransportError`: network failure after retries.
 - `max_retries` covers network errors and quota `429`.
 - Polling retries automatically. Webhooks always return `200`.
+
+Next: [Deployment](deployment.md) for a production checklist.

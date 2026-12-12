@@ -1,20 +1,47 @@
-# Introduction
+# zalo.py
 
-[Tiếng Việt](../vi/index.md){ .md-button }
+Write Zalo bots in Python without building the API calls, response parsing, and
+conversation state yourself.
 
-zalo.py lets you write Zalo bots in Python without building the API calls, response
-parsing, and conversation state yourself.
+[First bot](getting-started/quickstart.md){ .md-button .md-button--primary }
+[Installation](getting-started/installation.md){ .md-button }
+[GitHub](https://github.com/tbtn123/zalo.py){ .md-button }
 
-You only write the functions that answer messages. The library handles the rest.
+The Vietnamese edition is available in the language menu at the top right.
 
-## What it can do
+## Why zalo.py?
 
-- Receive messages with long polling or webhooks.
-- Reply with text, photos, stickers, voice, and the "typing" indicator.
-- Pick which messages to handle with simple filters: exact text, substring, or a
-  regular expression.
-- Remember state for each person in each chat, so you can build multi-step flows.
-- Retry automatically when the network fails or Zalo reports a quota error.
+<div class="grid cards" markdown>
+
+- :material-rocket-launch-outline: **Running in minutes**
+
+    ---
+
+    Create a `Bot`, register one handler, call `start_polling()`. No server and no
+    complicated setup.
+
+- :material-filter-variant: **Readable filters**
+
+    ---
+
+    Pick messages with `text`, `contains`, `regex`, or `step`. The first matching
+    handler wins, so the control flow stays obvious.
+
+- :material-message-processing-outline: **Remembers context**
+
+    ---
+
+    Each person in each chat gets its own `Session`. Build multi-step flows without
+    managing global variables.
+
+- :material-swap-horizontal: **Polling or webhooks**
+
+    ---
+
+    Change how messages arrive without rewriting your handlers. Both paths call the
+    same `handle_update()`.
+
+</div>
 
 ## Install
 
@@ -22,17 +49,18 @@ You only write the functions that answer messages. The library handles the rest.
 pip install zalo-py
 ```
 
-Add webhook support when you need it:
+With webhook support:
 
 ```bash
 pip install "zalo-py[webhook]"
 ```
 
-## First bot
+See [Installation](getting-started/installation.md) for requirements and how to work
+inside the repository.
 
-Create a file named `bot.py`:
+## Example
 
-```python
+```python title="bot.py"
 import asyncio
 
 from zalo_py.core import Bot
@@ -48,29 +76,30 @@ async def hello(message, session):
 asyncio.run(bot.start_polling())
 ```
 
-Replace `your-bot-token` with a token from Zalo Bot Platform, then run:
+Replace `your-bot-token` with a token from Zalo Bot Platform, run `python bot.py`, then
+send `hello` to the bot.
 
-```bash
-python bot.py
-```
+## Where to go next
 
-Send `hello` to the bot and you get `hi!` back.
+<div class="grid cards" markdown>
 
-In this example you only need to care about `message.send`. The `session` argument is
-for multi-step conversations and is explained later.
+- :material-book-open-variant: **[First bot](getting-started/quickstart.md)**
 
-## Keep reading
+    Step by step, line by line, with a full example you can run right away.
 
-- [Installation](installation.md): core or webhook install.
-- [First bot](quickstart.md): step by step, line by line.
-- [Concepts](concepts.md): the objects you meet while writing a bot.
-- [Long polling](polling.md) and [Webhook](webhook.md): two ways to receive messages.
-- [Message filters](handlers.md): choose which messages to handle.
-- [Multi-step conversations](sessions.md): remember state between messages.
-- [Sending messages](messages.md): text, photos, stickers, voice.
-- [Error handling](errors.md): when Zalo or the network fails.
-- [API reference](api.md): look up methods and models.
-- [FAQ](faq.md): common questions.
+- :material-shape-outline: **[Concepts](getting-started/concepts.md)**
+
+    `Bot`, `Message`, `Chat`, `User`, `Session`, and how they fit together.
+
+- :material-send-outline: **[Sending messages](guides/messages.md)**
+
+    Text, photos, stickers, voice, and the "typing" indicator.
+
+- :material-code-json: **[API Reference](reference/api.md)**
+
+    Look up methods, attributes, and models quickly.
+
+</div>
 
 ## Notes
 

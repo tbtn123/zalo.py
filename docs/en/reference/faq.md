@@ -5,28 +5,27 @@
 Check in order:
 
 1. Is the token correct? Call `await bot.get_me()` and see whether it errors.
-2. Does the message match the filter? `text` must match exactly, `contains` only needs
-   the substring, and `regex` matches from the start of the string.
-3. Is there a catch-all handler registered earlier? zalo.py only runs the first
-   matching handler.
+2. Does the message match the filter? `text` must match exactly, `contains` only needs the
+   substring, and `regex` matches from the start of the string.
+3. Is there a catch-all handler registered earlier? zalo.py only runs the first matching
+   handler.
 4. Is the conversation on a different step? If the handler uses `step=...`, the session
    must be on that exact step.
-5. Does the message include both sender and chat info? Messages missing either are
-   skipped.
+5. Does the message include both sender and chat info? Messages missing either are skipped.
 
 ## Should I use polling or webhooks?
 
 - For a quick test without a domain: use polling.
 - If you already have a server and want stable delivery: use a webhook.
-- You don't rewrite the bot when you switch. Reply logic stays the same, because the
-  two paths only differ in where messages come from.
+- You don't rewrite the bot when you switch. Reply logic stays the same, because the two
+  paths only differ in where messages come from.
 
-See [Long polling](polling.md) and [Webhook](webhook.md).
+See [Long polling](../guides/polling.md) and [Webhook](../guides/webhook.md).
 
 ## Why does `start_polling()` delete my webhook?
 
-Because Zalo delivers messages to only one place. If a webhook is still registered,
-polling receives nothing. If you are sure you don't want it deleted, use
+Because Zalo delivers messages to only one place. If a webhook is still registered, polling
+receives nothing. If you are sure you don't want it deleted, use
 `start_polling(delete_webhook=False)`.
 
 ## How do I know the bot is connected?
@@ -63,9 +62,9 @@ session.data["key"] = value
 
 ## `send_voice` raises `ValueError`?
 
-`send_voice` only accepts `.aac` files. Other extensions such as `.mp3`, `.wav`, and
-`.ogg` are rejected before the network call. The query string is ignored, so
-`audio.aac?v=2` is valid.
+`send_voice` only accepts `.aac` files. Other extensions such as `.mp3`, `.wav`, and `.ogg`
+are rejected before the network call. The query string is ignored, so `audio.aac?v=2` is
+valid.
 
 ## How long can text be?
 
@@ -87,6 +86,17 @@ The body is not valid JSON. Check `Content-Type: application/json` and the paylo
 ## Why does a failing handler still return `200`?
 
 To stop Zalo from resending forever. The error is printed to `stderr`; check the logs.
+
+## Can I use Flask or Django for webhooks?
+
+Yes. Call `handle_webhook_request()`, which only needs headers and a body:
+
+```python
+result = await bot.handle_webhook_request(headers, body)
+return result.status, result.body
+```
+
+It does not depend on Starlette, so it works with any framework.
 
 ## Running several bots at once?
 
@@ -110,13 +120,13 @@ No. By default state lives in each process's memory. With multiple processes, ea
 keeps a separate copy, so users can "lose their memory" when a message lands on another
 process.
 
-For important multi-step flows, run one process or pass a shared `session_storage`
-such as Redis or a database. See [Custom storage](sessions.md#custom-storage).
+For important multi-step flows, run one process or pass a shared `session_storage` such as
+Redis or a database. See [Custom storage](../guides/sessions.md#custom-storage).
 
 ## Do I need to change handlers when switching from polling to webhooks?
 
-No. Both paths call the same handlers you wrote. You only change how messages arrive
-and register the webhook URL.
+No. Both paths call the same handlers you wrote. You only change how messages arrive and
+register the webhook URL.
 
 ## How do I remove the webhook and go back to polling?
 

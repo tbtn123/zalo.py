@@ -1,6 +1,6 @@
 # First bot
 
-Follow these steps in order and you get a working bot:
+This tutorial builds a working polling bot in four steps:
 
 1. Create a `Bot` with your token.
 2. Write a message handler.
@@ -11,8 +11,7 @@ No webhook and no server yet.
 
 ## Prepare the token
 
-Get a token from Zalo Bot Platform. Don't paste it into your code; keep it in an
-environment variable:
+Get a token from Zalo Bot Platform. Keep it out of your source code:
 
 ```bash
 export ZALO_BOT_TOKEN="your-bot-token"
@@ -34,9 +33,9 @@ from zalo_py.core import Bot
 bot = Bot(os.environ["ZALO_BOT_TOKEN"])
 ```
 
-`Bot(...)` does not make any network calls. It only prepares the client. That means
-you can create the bot at module level without slowing down imports or risking a
-network error at import time.
+`Bot(...)` does not make any network calls. It only prepares the client. That means you
+can create the bot at module level without slowing down imports or risking a network
+error at import time.
 
 ## Step 2. Write a message handler
 
@@ -48,12 +47,12 @@ async def say_hello(message, session):
 
 Part by part:
 
-- `@bot.on_message(contains="hello")` registers this function for messages that
-  contain the word `hello`.
+- `@bot.on_message(contains="hello")` registers this function for messages that contain
+  the word `hello`.
 - `async def say_hello(message, session)` is the function that runs. It receives two
   arguments:
-  - `message`: the incoming message, with `text`, `sender`, and `chat`.
-  - `session`: state for this sender in this chat.
+    - `message`: the incoming message, with `text`, `sender`, and `chat`.
+    - `session`: state for this sender in this chat.
 - `await message.send("hi!")` replies to the same chat. You don't need the chat id.
 
 While answering a message, `message.send` is the short path. To send proactively to a
@@ -73,7 +72,8 @@ asyncio.run(bot.start_polling())
 2. Asks Zalo for new messages.
 3. Finds the matching handler and runs it.
 
-If polling is still unclear, read [Long polling](polling.md) later. For now, try it.
+If polling is still unclear, read [Long polling](../guides/polling.md) later. For now,
+try it.
 
 ## Full example
 
@@ -138,11 +138,11 @@ async def second(message, session):
     ...
 ```
 
-Only `first` runs. zalo.py checks handlers in registration order and stops at the
-first match.
+Only `first` runs. zalo.py checks handlers in registration order and stops at the first
+match.
 
-That is why a catch-all handler, `@bot.on_message()` with no filters, must be
-registered last. Otherwise it takes every message.
+That is why a catch-all handler, `@bot.on_message()` with no filters, must be registered
+last. Otherwise it takes every message.
 
 ## If the bot doesn't reply
 

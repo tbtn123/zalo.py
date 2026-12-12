@@ -1,17 +1,17 @@
 # Long polling
 
 The bot needs to know when a message arrives. There are two ways: the bot asks Zalo
-repeatedly, or Zalo calls your server. Long polling is the first way, and the easiest
-to run.
+repeatedly, or Zalo calls your server. Long polling is the first way, and the easiest to
+run.
 
-## How is long polling different from regular polling?
+## How long polling works
 
-Regular polling asks over and over: "Anything? Anything?" It wastes API calls and
-still adds latency.
+Regular polling asks over and over: "Anything? Anything?" It wastes API calls and still
+adds latency.
 
-Long polling is different. The bot asks once, and Zalo keeps the connection open until
-a message arrives or the wait times out. The bot does not have to ask continuously and
-still receives messages almost immediately.
+Long polling asks once, and Zalo keeps the connection open until a message arrives or the
+wait times out. The bot does not have to ask continuously and still receives messages
+almost immediately.
 
 ## Run it
 
@@ -50,13 +50,13 @@ await bot.start_polling(
 | `delete_webhook` | `True` | Delete the webhook first, since Zalo delivers to only one place |
 
 Zalo does not send to webhooks and polling at the same time. If a webhook is still
-registered, messages go there and polling sees nothing. `start_polling()` deletes it
-for you.
+registered, messages go there and polling sees nothing. `start_polling()` deletes it for
+you.
 
 Errors `400` and `404` are ignored during deletion, usually because no webhook exists.
 Other errors are still raised.
 
-## Stopping the bot
+## Stop the bot
 
 Soft stop:
 
@@ -98,13 +98,13 @@ async def main():
 
 `await bot.close()` closes the HTTP connection. For long-running bots, keep this step.
 
-## When something fails
+## When a poll fails
 
-`start_polling()` prints the error and retries after one second. A brief network
-problem does not stop the bot.
+`start_polling()` prints the error and retries after one second. A brief network problem
+does not stop the bot.
 
-When a poll times out, Zalo returns code `408`. zalo.py treats that as "no new
-messages" and returns `None` instead of raising.
+When a poll times out, Zalo returns code `408`. zalo.py treats that as "no new messages"
+and returns `None` instead of raising.
 
 To control the loop yourself, use `get_update()`:
 
@@ -125,8 +125,8 @@ while True:
 | Runs locally | Very easy | Needs a tunnel |
 | Best for | Learning, experiments, small bots | Production, many users |
 
-For a basic bot, switching from polling to webhook does not require changing the
-handlers you wrote. Both paths call `handle_update()`.
+For a basic bot, switching from polling to webhook does not require changing the handlers
+you wrote. Both paths call `handle_update()`.
 
 ## Summary
 
@@ -135,3 +135,5 @@ handlers you wrote. Both paths call `handle_update()`.
 - `timeout` defaults to 35 seconds. Code `408` means no messages.
 - `stop_polling()` stops softly. `task.cancel()` stops immediately.
 - Remember `await bot.close()` on exit.
+
+Next: [Webhook](webhook.md) when you need a public endpoint.

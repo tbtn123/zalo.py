@@ -24,7 +24,7 @@ jobs:
 
       - name: Build docs
         # Use `--only-group docs --no-install-project` if your docs don't import the library
-        run: uv run --group docs mkdocs build --site-dir site
+        run: uv run --group docs mkdocs build --strict --site-dir site
 
       - uses: actions/upload-pages-artifact@v3
         with:

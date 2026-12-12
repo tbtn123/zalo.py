@@ -1,8 +1,8 @@
 # Multi-step conversations
 
 The bot does not remember anything between messages. Each message is a separate event.
-If you ask "What is your name?" and the next message is "Nam", the bot needs to know
-that "Nam" answers that question.
+If you ask "What is your name?" and the next message is "Nam", the bot needs to know that
+"Nam" answers that question.
 
 A conversation session, called `session` in code, solves that. It remembers which step
 you are on and what has been collected.
@@ -27,8 +27,8 @@ session.data        # dict, may be None when newly created
 session.expires_at  # epoch seconds
 ```
 
-A new session has `data = None`. Don't assign `session.data["x"] = ...` on the first
-use. Initialize it first:
+A new session has `data = None`. Don't assign `session.data["x"] = ...` on the first use.
+Initialize it first:
 
 ```python
 session.data = session.data or {}
@@ -43,8 +43,8 @@ session.set_step("name", seconds=60)
 
 It sets `step` to `"name"` and sets a new deadline to now plus `seconds`.
 
-If you pass `None` for `step`, the current step is kept and only the deadline is
-extended. To clear the step entirely, use `session.clear()`.
+If you pass `None` for `step`, the current step is kept and only the deadline is extended.
+To clear the step entirely, use `session.clear()`.
 
 If `seconds=None`, the internal default is 15 seconds.
 
@@ -54,21 +54,21 @@ If `seconds=None`, the internal default is 15 seconds.
 session.clear()
 ```
 
-Resets `step = None`, `data = {}`, and `expires_at = 0`. Use it when a conversation
-flow ends.
+Resets `step = None`, `data = {}`, and `expires_at = 0`. Use it when a conversation flow
+ends.
 
 ## Expiry
 
 Sessions have a deadline. Once expired, a session is treated as gone. The next message
 creates a new session, and the old `step` and `data` are lost.
 
-With the default storage, zalo.py sweeps expired sessions at most once every 60 seconds
-so memory does not grow forever. Custom storage handles expiry itself, for example with
-a Redis TTL.
+With the default storage, zalo.py sweeps expired sessions at most once every 60 seconds so
+memory does not grow forever. Custom storage handles expiry itself, for example with a
+Redis TTL.
 
-The deadline is set when the session is created and does not slide on every message.
-To extend it on each message, call `session.set_step(session.step, seconds=...)` inside
-the handler.
+The deadline is set when the session is created and does not slide on every message. To
+extend it on each message, call `session.set_step(session.step, seconds=...)` inside the
+handler.
 
 ## Example: an order flow
 
@@ -117,7 +117,7 @@ If you run multiple processes, each process keeps its own copy of the state. Use
 "lose their memory" when a message lands on another process. For important multi-step
 flows, run one process or pass a shared `session_storage` (see below).
 
-## Custom storage
+## Custom storage { #custom-storage }
 
 By default `Bot` keeps sessions in memory with `MemorySessionStorage`. To use Redis, a
 database, or anything else, write a class that follows `SessionStorage` and pass it to
@@ -182,3 +182,5 @@ your backend instead.
 - `data` may be `None`, so initialize it before use.
 - The deadline counts from creation and does not slide.
 - State is in memory by default; pass `session_storage` to use Redis or a database.
+
+Next: [Sending messages](messages.md) to build richer replies.

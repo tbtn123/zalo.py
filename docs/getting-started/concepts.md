@@ -1,6 +1,8 @@
 # Khái niệm
 
-Bạn sẽ gặp năm đối tượng chính:
+zalo.py có năm đối tượng bạn sẽ dùng hằng ngày, cộng thêm vài lớp phụ cho webhook.
+
+## Các đối tượng liên kết thế nào?
 
 | Đối tượng | Đại diện cho |
 | --- | --- |
@@ -10,7 +12,8 @@ Bạn sẽ gặp năm đối tượng chính:
 | `User` | Người gửi |
 | `Session` | Trạng thái trò chuyện của một người trong một chat |
 
-Ngoài ra còn `Update` và vài dataclass cho webhook.
+Một `Bot` sở hữu các hàm xử lý và các phiên. Một `Message` đến kèm `Chat` và `User`, và
+đưa cho bạn một `Session` trong lúc hàm xử lý chạy.
 
 ## `Bot`
 
@@ -81,7 +84,7 @@ Và mấy hàm trả lời:
 
 ```python
 await message.send("text")
-await message.send_photo("https://example.com/a.jpg", caption="ảnh")
+await message.send_photo("https://example.com/a.jpg", caption="a photo")
 await message.send_sticker("sticker-id")
 await message.send_voice("https://example.com/a.aac")
 await message.typing()
@@ -89,7 +92,7 @@ await message.typing()
 
 ## `Chat`
 
-`Chat` cũng có hàm gửi, nhưng nhận chat id ngầm định:
+`Chat` cũng có hàm gửi, nhưng chat id đã ngầm hiểu:
 
 ```python
 chat = bot.get_chat("chat-id", "PRIVATE")
@@ -98,7 +101,7 @@ await chat.send_sticker("sticker-id")
 await chat.typing()
 ```
 
-`bot.get_chat(...)` chỉ tạo handle. Nó không kiểm tra chat có thật hay không.
+`bot.get_chat(...)` chỉ tạo handle. Nó không kiểm tra chat có tồn tại hay không.
 
 ## `User`
 
@@ -112,13 +115,13 @@ message.sender.is_bot
 
 ## `Session`
 
-Session, hay phiên trò chuyện, nhớ trạng thái giữa các tin nhắn. Khóa của nó:
+Phiên nhớ trạng thái giữa các tin nhắn. Khóa của nó:
 
 ```
 <chat_id>:<sender_id>
 ```
 
-Cùng một người nhắn ở hai chat khác nhau sẽ có hai phiên khác nhau.
+Cùng một người ở hai chat khác nhau có hai phiên khác nhau.
 
 ```python
 session.step
@@ -128,19 +131,19 @@ session.set_step("name", seconds=60)
 session.clear()
 ```
 
-Chi tiết ở trang [Session](sessions.md).
+Chi tiết ở [Hội thoại nhiều bước](../guides/sessions.md).
 
 ## `Update`
 
-`Update` là gói Zalo trả về khi hỏi tin mới:
+`Update` là lớp bọc Zalo trả về khi bạn hỏi tin mới:
 
 ```python
 update.event_name
 update.message
 ```
 
-`start_polling()` tự lấy `update.message` và chuyển cho hàm xử lý. Bạn chỉ chạm tới `Update`
-khi gọi `get_update()` thủ công.
+`start_polling()` lấy `update.message` rồi chuyển cho hàm xử lý phù hợp. Bạn chỉ chạm
+vào `Update` khi tự gọi `get_update()`.
 
 ## Enum
 
@@ -158,12 +161,14 @@ MessageType.PHOTO
 MessageType.STICKER
 ```
 
-Các hàm nhận enum hoặc chuỗi tương ứng, nên `parse_mode="html"` cũng hợp lệ.
+Các hàm nhận cả enum lẫn chuỗi, nên `parse_mode="html"` cũng chạy.
 
 ## Tóm tắt
 
-- `Bot` giữ mọi thứ. Mỗi token một `Bot`.
-- `Message` là thứ bạn xử lý nhiều nhất. Nó tự biết trả lời về đâu.
+- `Bot` giữ mọi thứ. Một token thì một `Bot`.
+- `Message` là thứ bạn xử lý nhiều nhất. Nó biết trả lời vào đâu.
 - `Chat` và `User` nằm trong `Message`.
-- `Session` nhớ trạng thái trò chuyện theo cặp chat và người gửi.
-- `Update` thường không cần chạm tới.
+- `Session` nhớ trạng thái theo từng chat và từng người gửi.
+- Bạn hiếm khi phải chạm vào `Update`.
+
+Tiếp theo: [Long polling](../guides/polling.md) hoặc [Webhook](../guides/webhook.md).

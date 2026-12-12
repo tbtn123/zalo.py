@@ -1,6 +1,6 @@
 # API Reference
 
-Trang này gom các hàm và model để tra khi cần. Mọi hàm công khai đều async, trừ khi có
+Trang này tập hợp các hàm và model để tra cứu nhanh. Mọi hàm public đều là async, trừ khi
 ghi chú khác.
 
 ## `Bot`
@@ -17,16 +17,18 @@ bot = Bot(
 )
 ```
 
+### Thuộc tính
+
 | Thuộc tính | Kiểu | Ghi chú |
 | --- | --- | --- |
-| `token` | `str` | Token bot |
-| `info` | `BotInfo \| None` | Kết quả `get_me()` |
-| `is_running` | `bool` | `True` khi polling chạy |
-| `handlers` | `list[dict]` | Các hàm xử lý, theo thứ tự đăng ký |
-| `sessions` | `dict[str, Session]` | Phiên trong RAM; chỉ có với storage mặc định |
+| `token` | `str` | Bot token |
+| `info` | `BotInfo \| None` | Kết quả của `get_me()` |
+| `is_running` | `bool` | `True` khi polling đang chạy |
+| `handlers` | `list[dict]` | Hàm xử lý, theo thứ tự đăng ký |
+| `sessions` | `dict[str, Session]` | Phiên trong RAM; chỉ có khi dùng storage mặc định |
 | `session_storage` | `SessionStorage` | Nơi đọc và ghi phiên |
 | `webhook_secret` | `str \| None` | Secret dùng để xác thực webhook |
-| `session_ttl` | `int` | Thời hạn phiên, tính bằng giây |
+| `session_ttl` | `int` | Thời gian sống của phiên, tính bằng giây |
 
 ### Vòng đời
 
@@ -40,47 +42,47 @@ bot = Bot(
 | Hàm | Mô tả |
 | --- | --- |
 | `bot.on_message(text=None, regex=None, step=None, contains=None)` | Decorator đăng ký hàm xử lý |
-| `await bot.handle_update(message)` | Chạy hàm đầu tiên khớp và trả kết quả |
+| `await bot.handle_update(message)` | Chạy hàm khớp đầu tiên và trả kết quả |
 
-`on_message` không phải async. Nó trả về decorator.
+`on_message` không phải async. Nó trả về một decorator.
 
 ### Thông tin bot
 
 | Hàm | Trả về | Ghi chú |
 | --- | --- | --- |
-| `await bot.get_me()` | `BotInfo` | Đồng thời lưu vào `bot.info` |
+| `await bot.get_me()` | `BotInfo` | Đồng thời lưu kết quả vào `bot.info` |
 | `bot.get_chat(chat_id, type)` | `Chat` | Không gọi API |
 
 ### Gửi tin nhắn
 
 | Hàm | Trả về | Ghi chú |
 | --- | --- | --- |
-| `await bot.send_message(chat_id, text, parse_mode=None, text_styles=None)` | `Message` | Text từ 1 đến 2000 ký tự |
+| `await bot.send_message(chat_id, text, parse_mode=None, text_styles=None)` | `Message` | Văn bản 1 đến 2000 ký tự |
 | `await bot.send_photo(chat_id, photo_url, caption=None)` | `Message` | Ảnh qua URL công khai |
 | `await bot.send_sticker(chat_id, sticker_id)` | `Message` | |
-| `await bot.send_voice(chat_id, voice_url)` | `Message` | URL phải kết thúc `.aac` |
-| `await bot.send_action(chat_id, action=ChatAction.TYPING)` | `bool` | Trả `True` khi API nhận |
+| `await bot.send_voice(chat_id, voice_url)` | `Message` | URL phải kết thúc bằng `.aac` |
+| `await bot.send_action(chat_id, action=ChatAction.TYPING)` | `bool` | Trả `True` khi API chấp nhận |
 
 ### Nhận tin nhắn
 
 | Hàm | Trả về | Ghi chú |
 | --- | --- | --- |
-| `await bot.get_update(timeout=None)` | `Update \| None` | `None` khi hết giờ, mã 408 |
-| `await bot.start_polling(timeout=None, delete_webhook=True)` | `None` | Chạy đến khi dừng |
+| `await bot.get_update(timeout=None)` | `Update \| None` | `None` khi hết thời gian chờ, mã 408 |
+| `await bot.start_polling(timeout=None, delete_webhook=True)` | `None` | Chạy đến khi bị dừng |
 | `bot.stop_polling()` | `None` | Dừng mềm, không async |
 
 ### Webhook
 
 | Hàm | Trả về | Ghi chú |
 | --- | --- | --- |
-| `await bot.set_webhook(url, secret_token)` | `WebhookSetResult` | URL `https://`, secret 8 đến 256 ký tự |
+| `await bot.set_webhook(url, secret_token)` | `WebhookSetResult` | URL phải là `https://`, secret 8 đến 256 ký tự |
 | `await bot.delete_webhook()` | `WebhookInfo` | |
-| `await bot.get_webhook_info()` | `WebhookInfo` | `url` rỗng nghĩa là chưa đặt |
-| `await bot.test_webhook()` | `WebhookVerification` | Gọi thử một lần |
+| `await bot.get_webhook_info()` | `WebhookInfo` | `url` rỗng nghĩa là chưa đặt webhook |
+| `await bot.test_webhook()` | `WebhookVerification` | Gọi webhook một lần |
 | `await bot.handle_webhook_request(headers, body)` | `WebhookResponse` | Dùng được với mọi framework |
 | `await bot.run_webhook(host="127.0.0.1", port=8080, path="/webhook")` | `None` | Cần extra `webhook` |
 
-## Models
+## Model
 
 ```python
 from zalo_py.models import (
@@ -133,13 +135,13 @@ Hàm: `send_message`, `send_photo`, `send_sticker`, `send_voice`, `typing`.
 | --- | --- | --- |
 | `id` | `str` | `"<chat_id>:<sender_id>"` |
 | `step` | `str \| None` | Bước hiện tại |
-| `data` | `dict \| None` | Có thể là `None` lúc mới tạo |
-| `expires_at` | `int \| None` | Epoch giây |
+| `data` | `dict \| None` | Có thể là `None` với phiên mới |
+| `expires_at` | `int \| None` | Số giây epoch |
 | `set_step(step, seconds)` | | Đổi bước và đặt hạn |
-| `clear()` | | Reset step, data, hạn |
+| `clear()` | | Đặt lại bước, dữ liệu và hạn |
 | `is_expired` | `bool` | Thuộc tính |
-| `to_dict()` | `dict` | Dùng cho storage backend |
-| `from_dict(data)` | `Session` | Classmethod, dùng cho storage backend |
+| `to_dict()` | `dict` | Cho backend lưu trữ |
+| `from_dict(data)` | `Session` | Classmethod, cho backend lưu trữ |
 
 ### `Update`
 
@@ -157,7 +159,7 @@ Hàm: `send_message`, `send_photo`, `send_sticker`, `send_voice`, `typing`.
 | `account_type` | `str` |
 | `can_join_groups` | `bool` |
 
-### Webhook models
+### Model webhook
 
 | Model | Trường |
 | --- | --- |
@@ -166,7 +168,7 @@ Hàm: `send_message`, `send_photo`, `send_sticker`, `send_voice`, `typing`.
 | `WebhookSetResult` | `url`, `updated_at`, `verification` |
 | `WebhookResponse` | `status`, `body` |
 
-## Storage
+## Lưu trữ
 
 ```python
 from zalo_py.storage import MemorySessionStorage, SessionStorage
@@ -174,12 +176,12 @@ from zalo_py.storage import MemorySessionStorage, SessionStorage
 
 | Hàm | Mô tả |
 | --- | --- |
-| `await storage.get(session_id)` | Trả `Session` hoặc `None` khi thiếu/hết hạn |
-| `await storage.save(session)` | Ghi đè phiên theo `session.id` |
+| `await storage.get(session_id)` | Trả `Session`, hoặc `None` khi không có hay đã hết hạn |
+| `await storage.save(session)` | Thay phiên theo `session.id` |
 | `await storage.delete(session_id)` | Xóa phiên |
 | `await storage.close()` | Giải phóng tài nguyên |
 
-`MemorySessionStorage` là mặc định. Viết class theo `SessionStorage` rồi truyền qua
+`MemorySessionStorage` là mặc định. Viết một lớp theo `SessionStorage` rồi truyền qua
 `Bot(session_storage=...)` để dùng Redis hoặc database.
 
 ## Enum
@@ -194,7 +196,7 @@ from zalo_py.enum import ChatAction, MessageType, ParseMode
 | `ChatAction` | `TYPING="typing"`, `UPLOAD_PHOTO="upload_photo"` |
 | `MessageType` | `TEXT="CHAT_TEXT"`, `PHOTO="CHAT_PHOTO"`, `STICKER="CHAT_STICKER"` |
 
-## Ngoại lệ
+## Exception
 
 ```python
 from zalo_py.exceptions import ZaloAPIError

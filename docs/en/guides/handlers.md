@@ -9,7 +9,16 @@
 | `regex` | `re.match` succeeds on the content |
 | `step` | The sender's session is on this step |
 
-Multiple filters must all pass. The first matching handler wins.
+Filters are ANDed:
+
+```python
+@bot.on_message(contains="order", step="confirm")
+async def confirm_order(message, session):
+    ...
+```
+
+This handler runs only when the text contains `order` **and** the session is on the
+`confirm` step.
 
 ## What if you don't use filters?
 
@@ -170,3 +179,5 @@ await bot.handle_update(message)
 - The first matching handler wins.
 - Put specific handlers first, catch-all last.
 - `handle_update()` lets you test without the network.
+
+Next: [Multi-step conversations](sessions.md) to use `step` in a real flow.

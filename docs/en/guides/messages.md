@@ -78,8 +78,8 @@ await message.send("<i>Italic</i>", parse_mode="html")
 await message.send("A paragraph", text_styles=[...])
 ```
 
-The structure of `text_styles` follows the Zalo Bot API docs. zalo.py does not validate
-or transform it.
+The structure of `text_styles` follows the Zalo Bot API docs. zalo.py does not validate or
+transform it.
 
 ## Photos
 
@@ -91,8 +91,8 @@ await bot.send_photo(
 )
 ```
 
-Photos are sent by public URL. Zalo downloads the image, so the URL must be reachable
-from the internet.
+Photos are sent by public URL. Zalo downloads the image, so the URL must be reachable from
+the internet.
 
 ```python
 await message.send_photo("https://example.com/photo.jpg", caption="caption")
@@ -116,8 +116,8 @@ await bot.send_voice("chat-id", "https://example.com/audio.aac")
 await message.send_voice("https://example.com/audio.aac")
 ```
 
-zalo.py only accepts `.aac` files. Other URLs raise `ValueError` before the network
-call. The query string is ignored during the check, so `audio.aac?v=2` is valid.
+zalo.py only accepts `.aac` files. Other URLs raise `ValueError` before the network call.
+The query string is ignored during the check, so `audio.aac?v=2` is valid.
 
 ## The "typing" indicator
 
@@ -131,8 +131,7 @@ await chat.typing()             # through a Chat handle
 
 The indicator disappears on its own. You don't need to turn it off.
 
-`ChatAction` has two values: `TYPING` (`"typing"`) and `UPLOAD_PHOTO`
-(`"upload_photo"`).
+`ChatAction` has two values: `TYPING` (`"typing"`) and `UPLOAD_PHOTO` (`"upload_photo"`).
 
 ## Using a `Chat` handle
 
@@ -164,3 +163,5 @@ await chat.typing()
 - Photos and voice are sent by public URL. Voice must be `.aac`.
 - `parse_mode` accepts an enum or a string.
 - `text_styles` is forwarded to the API unchanged.
+
+Next: [Error handling](errors.md) to deal with failures.

@@ -1,6 +1,8 @@
 # Concepts
 
-You will meet five main objects:
+zalo.py has five objects you will use every day, plus a few helpers for webhooks.
+
+## How the objects fit together
 
 | Object | Represents |
 | --- | --- |
@@ -10,7 +12,8 @@ You will meet five main objects:
 | `User` | The sender |
 | `Session` | Conversation state for one person in one chat |
 
-There is also `Update` and a few webhook dataclasses.
+A `Bot` owns handlers and sessions. A `Message` arrives with a `Chat` and a `User`, and
+gives you a `Session` while a handler runs.
 
 ## `Bot`
 
@@ -129,7 +132,7 @@ session.set_step("name", seconds=60)
 session.clear()
 ```
 
-See [Sessions](sessions.md) for details.
+See [Multi-step conversations](../guides/sessions.md) for details.
 
 ## `Update`
 
@@ -168,3 +171,5 @@ Methods accept either the enum or its string value, so `parse_mode="html"` also 
 - `Chat` and `User` live inside `Message`.
 - `Session` remembers conversation state per chat and sender.
 - You rarely need to touch `Update`.
+
+Next: [Long polling](../guides/polling.md) or [Webhook](../guides/webhook.md).

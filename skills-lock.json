@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "vietnamese": {
+      "commit": "d41834cc96703abf6cf522d240b4c3c148ae52cf",
+      "computedHash": "d84691485a0f7dd0a48a9c7f7687ebba88df83e7cb45ab7b8fc35639a066cbee",
+      "skillPath": "skills/vietnamese/SKILL.md",
+      "source": "zt-hky/vietnamese-drill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

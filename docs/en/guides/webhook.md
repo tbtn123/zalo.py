@@ -1,8 +1,7 @@
 # Webhook
 
-Long polling makes the bot ask Zalo. A webhook does the opposite: Zalo calls your
-server whenever a message arrives. This is faster, but it needs a public `https://`
-URL.
+Long polling makes the bot ask Zalo. A webhook does the opposite: Zalo calls your server
+whenever a message arrives. This is faster, but it needs a public `https://` URL.
 
 ## When to use a webhook
 
@@ -13,8 +12,8 @@ URL.
 | Runs locally | Works right away | Needs a tunnel |
 | Best for | Small bots, learning | Production |
 
-Both paths call the same handlers you wrote. Switching the delivery method does not
-mean rewriting your reply logic.
+Both paths call the same handlers you wrote. Switching the delivery method does not mean
+rewriting your reply logic.
 
 ## Install the extra
 
@@ -66,8 +65,8 @@ Every request from Zalo includes:
 X-Bot-Api-Secret-Token: a-secret-token
 ```
 
-zalo.py compares this header with the secret using `hmac.compare_digest`, which is
-safer than a normal string comparison.
+zalo.py compares this header with the secret using `hmac.compare_digest`, which is safer
+than a normal string comparison.
 
 | Situation | Status |
 | --- | --- |
@@ -76,8 +75,8 @@ safer than a normal string comparison.
 | Body is not valid JSON | `400` |
 | Handler raises | `200`, error is printed |
 
-Returning `200` when a handler fails is intentional. If you returned an error, Zalo
-would resend repeatedly. `200` means "received"; the error is in your logs to fix.
+Returning `200` when a handler fails is intentional. If you returned an error, Zalo would
+resend repeatedly. `200` means "received"; the error is in your logs to fix.
 
 ## Running locally
 
@@ -98,8 +97,8 @@ await bot.set_webhook(
 
 Then run the server on port 8080.
 
-If you don't want to register with Zalo yet, you can still test locally. Set the secret
-by hand:
+If you don't want to register with Zalo yet, you can still test locally. Set the secret by
+hand:
 
 ```python
 bot.webhook_secret = "local-dev-secret"
@@ -178,3 +177,5 @@ await bot.delete_webhook()
 - `run_webhook()` is convenient for demos. `handle_webhook_request()` plugs into other
   frameworks.
 - A failing handler still returns `200` to stop Zalo from resending forever.
+
+Next: [Deployment](deployment.md) for a production checklist.

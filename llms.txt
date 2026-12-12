@@ -22,6 +22,8 @@ Key facts:
 
 ## Docs
 
+- [Documentation (Vietnamese)](https://tbtn123.github.io/zalo.py/): full guide, start here
+- [Documentation (English)](https://tbtn123.github.io/zalo.py/en/): same content in English
 - [README](https://github.com/tbtn123/zalo.py/blob/main/README.md): install, quick start, examples, limits
 - [Bot class](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/core.py): every public method with a docstring
 - [Models](https://github.com/tbtn123/zalo.py/blob/main/src/zalo_py/models.py): `Message`, `Chat`, `User`, `Session`, `Update`, webhook models

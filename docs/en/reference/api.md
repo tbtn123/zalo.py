@@ -1,7 +1,7 @@
 # API Reference
 
-This page collects the methods and models for quick lookup. Every public method is
-async unless noted otherwise.
+This page collects the methods and models for quick lookup. Every public method is async
+unless noted otherwise.
 
 ## `Bot`
 
@@ -16,6 +16,8 @@ bot = Bot(
     session_storage=None,  # defaults to MemorySessionStorage
 )
 ```
+
+### Attributes
 
 | Attribute | Type | Notes |
 | --- | --- | --- |
@@ -179,8 +181,8 @@ from zalo_py.storage import MemorySessionStorage, SessionStorage
 | `await storage.delete(session_id)` | Removes the session |
 | `await storage.close()` | Releases resources |
 
-`MemorySessionStorage` is the default. Write a class that follows `SessionStorage` and
-pass it via `Bot(session_storage=...)` to use Redis or a database.
+`MemorySessionStorage` is the default. Write a class that follows `SessionStorage` and pass
+it via `Bot(session_storage=...)` to use Redis or a database.
 
 ## Enums
 

@@ -17,17 +17,27 @@ polling or a webhook. Python 3.11+.
 
 ## Install
 
-Core install (without webhook features)
+Core install (long polling only):
+
 ```bash
 pip install zalo-py
-
 ```
 
-Webhook features 
-```bash
+Webhook support:
 
+```bash
 pip install "zalo-py[webhook]"
 ```
+
+## Documentation
+
+Full documentation, in two languages:
+
+- [Tiếng Việt](https://tbtn123.github.io/zalo.py/)
+- [English](https://tbtn123.github.io/zalo.py/en/)
+
+The source lives in [`docs/`](docs/): Vietnamese pages at the root and English pages in
+[`docs/en/`](docs/en/).
 
 ## Quick start
 
@@ -66,6 +76,7 @@ async def start(message, session):
 
 @bot.on_message(step="name")
 async def save_name(message, session):
+    session.data = session.data or {}
     session.data["name"] = message.text
     await message.send(f"Hello {session.data['name']}!")
     session.clear()
