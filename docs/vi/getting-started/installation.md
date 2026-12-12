@@ -54,6 +54,10 @@ print(zalo_py.__name__)
 Ra `zalo_py` là cài xong. Nếu lỗi, kiểm tra lại bạn đã cài `zalo-py` chứ không phải
 `zalo.py`.
 
-## Tiếp theo
+## Tóm tắt
 
-Sang [Bot đầu tiên](quickstart.md).
+- Cài `zalo-py` cho polling.
+- Cài `zalo-py[webhook]` để gọi `run_webhook()`.
+- Cần Python 3.11 trở lên và một bot token.
+
+Tiếp theo: [Bot đầu tiên](quickstart.md).

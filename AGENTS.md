@@ -25,6 +25,7 @@ uv run pytest                  # run tests
 uv run pytest tests/test_send.py -q
 uv run ruff check .
 uv run ruff format .           # optional
+uv run python scripts/check_docs_parity.py   # docs must match in vi and en
 uv run python local_testing/bot.py
 ```
 
@@ -40,8 +41,9 @@ src/zalo_py/enum.py        ParseMode, ChatAction, MessageType
 src/zalo_py/exceptions.py  ZaloAPIError
 tests/                     pytest tests, mostly with a FakeRequester
 local_testing/             runnable bots
-docs/                      Vietnamese docs (default locale), English in docs/en/
+docs/                      parallel Vietnamese (docs/vi/) and English (docs/en/) docs
 mkdocs.yml                 MkDocs Material config and bilingual navigation
+scripts/                   repo maintenance scripts
 ```
 
 ## Conventions

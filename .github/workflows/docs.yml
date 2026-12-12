@@ -22,8 +22,13 @@ jobs:
         with:
           enable-cache: true
 
+      - name: Check bilingual structure
+        run: uv run python scripts/check_docs_parity.py
+
       - name: Build docs
         # Use `--only-group docs --no-install-project` if your docs don't import the library
+        env:
+          SITE_URL: https://tbtn123.github.io/zalo.py/
         run: uv run --group docs mkdocs build --strict --site-dir site
 
       - uses: actions/upload-pages-artifact@v3

@@ -36,8 +36,8 @@ Full documentation, in two languages:
 - [Tiếng Việt](https://tbtn123.github.io/zalo.py/)
 - [English](https://tbtn123.github.io/zalo.py/en/)
 
-The source lives in [`docs/`](docs/): Vietnamese pages at the root and English pages in
-[`docs/en/`](docs/en/).
+The source lives in [`docs/`](docs/), with parallel Vietnamese pages in
+[`docs/vi/`](docs/vi/) and English pages in [`docs/en/`](docs/en/).
 
 ## Quick start
 

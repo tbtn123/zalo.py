@@ -55,6 +55,10 @@ print(zalo_py.__name__)
 Seeing `zalo_py` means the install worked. If it fails, check that you installed
 `zalo-py` and not `zalo.py`.
 
-## Next
+## Summary
 
-Continue with [First bot](quickstart.md).
+- Install `zalo-py` for polling.
+- Install `zalo-py[webhook]` to call `run_webhook()`.
+- Python 3.11 or newer and a bot token are required.
+
+Next: [First bot](quickstart.md).
